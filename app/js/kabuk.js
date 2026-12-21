@@ -45,6 +45,7 @@
 
   /* ---------- sürüm notları ("neler yeni" + latest.json ile aynı: release-notes.json) ---------- */
   var NEWS = {
+    '1.15.4': {"tr": "Yeni sürüm bulunduğunda aynı oturumda yalnızca bir güncelleme penceresi gösterilir. Ertelenen güncelleme sonraki açılışta yeniden sunulur.", "en": "The application shows one prompt per update in each session. If you defer, it offers the update again on the next launch.", "ar": "يعرض التطبيق نافذة واحدة لكل تحديث خلال الجلسة. إذا اخترت تأجيل التحديث فسيظهر التنبيه مرة أخرى عند فتح التطبيق في المرة القادمة."},
     '1.15.3': {"tr": "Yeni sürüm bulunduğunda açılışta güncelleme veya erteleme seçeneği gösterilir.", "en": "Choose to install or defer a new update at startup.", "ar": "اختر تثبيت التحديث الجديد أو تأجيله عند بدء التشغيل."},
     '1.15.2': {"tr": "Hızlı baskı fiyatı ve kur geçmişi eklendi.", "en": "View quick print estimates and exchange rate history.", "ar": "اعرض تقديرات الطباعة السريعة وسجل أسعار الصرف."},
     '1.15.1': {"tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.", "en": "Use Ctrl+F to find words on the current screen in the Windows app.", "ar": "يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F."},
