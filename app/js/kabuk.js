@@ -45,6 +45,7 @@
 
   /* ---------- sürüm notları ("neler yeni" + latest.json ile aynı: release-notes.json) ---------- */
   var NEWS = {
+    '1.15.2': {"tr": "Hızlı baskı fiyatı ve kur geçmişi eklendi.", "en": "View quick print estimates and exchange rate history.", "ar": "اعرض تقديرات الطباعة السريعة وسجل أسعار الصرف."},
     '1.15.1': {"tr": "Windows uygulamasında Ctrl+F ile ekrandaki kelimeleri arayabilirsiniz.", "en": "Use Ctrl+F to find words on the current screen in the Windows app.", "ar": "يمكنك البحث عن الكلمات في الشاشة الحالية لتطبيق ويندوز باستخدام Ctrl+F."},
     '1.15.0': {
       tr: "- Ürün adı artık çok satırlı yazılabiliyor: Shift+Enter yeni satır açar, Enter bir sonraki alana geçer, kutu yazıya göre kendiliğinden büyür.\n- Satırlar ürün kartında ve satış kayıtlarında korunuyor; açılır listelerde satırlar « · » ile tek satırda görünüyor.",

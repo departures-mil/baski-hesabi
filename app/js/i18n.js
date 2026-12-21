@@ -63,6 +63,7 @@ tr: {
 
   /* hesap */
   calc_title: "Maliyet ve kâr hesabı",
+  quick_quote: "Hızlı baskı fiyatı",
   calc_sub: "Hesap dolar üzerinden yapılır; sonuç üç para biriminde gösterilir.",
   material: "Malzeme", filament: "Filament", filament_price: "Filament fiyatı",
   per_kg: "/ kg", grams: "gram", part_weight: "Parça ağırlığı",
@@ -269,6 +270,7 @@ en: {
   stock_returned: "Deleted, {n} returned to stock.",
 
   calc_title: "Cost and profit",
+  quick_quote: "Quick print quote",
   calc_sub: "Everything is calculated in dollars and shown in three currencies.",
   material: "Material", filament: "Filament", filament_price: "Filament price",
   per_kg: "/ kg", grams: "grams", part_weight: "Part weight",
@@ -468,6 +470,7 @@ ar: {
   stock_returned: "حُذف، وعادت {n} إلى المخزون.",
 
   calc_title: "حساب التكلفة والربح",
+  quick_quote: "تسعير الطباعة السريع",
   calc_sub: "يجري الحساب بالدولار ويُعرض بثلاث عملات.",
   material: "المادة", filament: "الفيلامنت", filament_price: "سعر الفيلامنت",
   per_kg: "/ كغ", grams: "غرام", part_weight: "وزن القطعة",
@@ -609,6 +612,10 @@ ar: {
 };
 
 let LANG = "tr";
+
+Object.assign(I18N.tr, { rate_history: 'Kur ve maliyet geçmişi', rate_unknown: 'Bu kayıt için kur bilgisi saklanmamış.' });
+Object.assign(I18N.en, { rate_history: 'Exchange rate and cost history', rate_unknown: 'No exchange rates were recorded for this entry.' });
+Object.assign(I18N.ar, { rate_history: 'سجل أسعار الصرف والتكلفة', rate_unknown: 'لم تُحفظ أسعار الصرف لهذا السجل.' });
 
 function t(key, vars) {
   let s = (I18N[LANG] && I18N[LANG][key]) ?? I18N.tr[key] ?? key;

@@ -1,6 +1,6 @@
 /* Baskı Hesabı — ekranlar ve akış. */
 
-window.APP_VERSION = "1.15.1";   // araclar/surum.js yazar; package.json ile aynı olmalı
+window.APP_VERSION = "1.15.2";   // araclar/surum.js yazar; package.json ile aynı olmalı
 
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => [...(r || document).querySelectorAll(s)];
@@ -174,6 +174,7 @@ function screenCalc() {
   return `
   <h1 data-i18n="calc_title"></h1>
   <p class="lead" data-i18n="calc_sub"></p>
+  <button class="btn pri" id="bQuickQuote" data-i18n="quick_quote"></button>
 
   <div class="grid3">
     <section class="panel">
@@ -411,6 +412,36 @@ function bindPhotoBox() {
   });
 }
 
+function openQuickQuote() {
+  const base = readCalcForm();
+  modal(t("quick_quote"), `
+    <label class="field"><span data-i18n="filament"></span><select id="quickFil">${opts(S.filaments, base.filamentId, t("none"))}</select></label>
+    <label class="field"><span data-i18n="part_weight"></span><div class="inp"><input id="quickGram" type="number" step="any" min="0" value="${base.grams}"><span data-i18n="grams"></span></div></label>
+    <div class="pair">
+      <label class="field"><span data-i18n="hours"></span><div class="inp"><input id="quickHours" type="number" step="1" min="0" value="${base.hours}"></div></label>
+      <label class="field"><span data-i18n="minutes"></span><div class="inp"><input id="quickMinutes" type="number" step="1" min="0" max="59" value="${base.minutes}"></div></label>
+    </div>
+    <output id="quickPrice" aria-live="polite"></output>`,
+  [{ label: t("ok") }]);
+  function show() {
+    const material = byId(S.filaments, $("#quickFil").value);
+    const grams = $("#quickGram").valueAsNumber;
+    const hours = $("#quickHours").valueAsNumber;
+    const minutes = $("#quickMinutes").valueAsNumber;
+    if (![grams, hours, minutes].every(value => Number.isFinite(value) && value >= 0) || minutes > 59) {
+      $("#quickPrice").textContent = "—";
+      return;
+    }
+    const result = CALC.compute({ ...base, grams, hours, minutes, qty: 1, kgPrice: material?.price ?? base.kgPrice });
+    $("#quickPrice").textContent = allThree(result.price).join(" · ");
+  }
+  $$("#modalBody input, #modalBody select").forEach(field => {
+    field.oninput = show;
+    field.onchange = show;
+  });
+  show();
+}
+
 function bindCalc() {
   const repaint = () => paintCalc();
   $$("#main input, #main select").forEach(el => {
@@ -437,6 +468,7 @@ function bindCalc() {
 
   $("#bReset").onclick = () => { S._calcPhoto = null; render(); };
   $("#bSave").onclick = () => openRecordForm(null, readCalcForm());
+  $("#bQuickQuote").onclick = openQuickQuote;
   paintCalc();
 }
 
@@ -559,6 +591,15 @@ async function loadThumb(img) {
   if (f && f.data) img.src = f.data;
 }
 
+function pricingHistory(record) {
+  const history = record.priceHistory || [];
+  const entries = history.length ? history : [{ at: record.date, price: record.totalPrice ?? record.total, cost: record.totalCost ?? record.cost, rateTry: record.rateTry, rateSyp: record.rateSyp }];
+  return `<details><summary>${esc(t("rate_history"))}</summary><ul>${entries.slice().reverse().map(entry => {
+    const rates = [nz(entry.rateTry) > 0 && `1 USD = ${entry.rateTry} TRY`, nz(entry.rateSyp) > 0 && `1 USD = ${entry.rateSyp} SYP`].filter(Boolean);
+    return `<li>${entry.at ? esc(dateStr(entry.at)) + ' · ' : ''}${esc(t("total_cost"))}: ${esc(CALC.fmt(nz(entry.cost), "USD"))} · ${esc(t("sale_total"))}: ${esc(CALC.fmt(nz(entry.price), "USD"))}<br>${esc(rates.join(' · ') || t("rate_unknown"))}</li>`;
+  }).join('')}</ul></details>`;
+}
+
 function openRecordForm(rec, fromCalc) {
   const r = rec || {};
   const c = fromCalc || null;
@@ -628,6 +669,7 @@ function openRecordForm(rec, fromCalc) {
       <div class="trow"><span data-i18n="total_cost"></span><b>${esc(money(nz(r.totalCost)))}</b></div>
       <div class="trow strong"><span data-i18n="sale_price"></span><b>${esc(money(nz(r.totalPrice)))}</b></div>
     </div>`}
+    ${r.id ? pricingHistory(r) : ""}
   `, [
     { label: t("cancel"), onClick: closeModal },
     { label: t("save"), kind: "pri", onClick: () => saveRecord(r, c, computed) }
@@ -669,6 +711,14 @@ async function saveRecord(r, c, computed) {
       totalGrams: computed.totalGrams, totalHours: computed.hours * computed.qty,
       rateTry: S.settings.rateTry, rateSyp: S.settings.rateSyp
     });
+    const history = [...(doc.priceHistory || [])];
+    if (!history.length && r.id && r.totalCost != null) {
+      history.push({ at: r.updatedAt || r.date, cost: r.totalCost, price: r.totalPrice, rateTry: r.rateTry, rateSyp: r.rateSyp });
+    }
+    const snapshot = { cost: doc.totalCost, price: doc.totalPrice, rateTry: doc.rateTry, rateSyp: doc.rateSyp };
+    const last = history[history.length - 1];
+    if (!last || Object.keys(snapshot).some(key => snapshot[key] !== last[key])) history.push({ at: new Date().toISOString(), ...snapshot });
+    doc.priceHistory = history;
   }
 
   const photo = $("#mPhoto").files[0];
@@ -1661,6 +1711,8 @@ async function saveSale(p) {
     total: qty * price,
     cost: qty * nz(p.unitCost),
     profit: qty * (price - nz(p.unitCost)),
+    rateTry: S.settings.rateTry,
+    rateSyp: S.settings.rateSyp,
     date: $("#v_date").value || today(),
     customerId: custId, customerName: nameOf(S.customers, custId),
     payment: $("#v_pay").value || "paid",
@@ -1729,7 +1781,7 @@ function screenSales() {
       <td class="num">${esc(money(nz(s.total)))}</td>
       <td class="num">${esc(money(nz(s.profit)))}</td>
       <td><span class="pill ${s.payment || "paid"}">${esc(t("pay_" + (s.payment || "paid")))}</span></td>
-      <td class="act"><button class="icon-btn" data-sdelete="${esc(s.id)}" title="${esc(t("remove"))}">🗑</button></td>
+      <td class="act">${pricingHistory(s)}<button class="icon-btn" data-sdelete="${esc(s.id)}" title="${esc(t("remove"))}">🗑</button></td>
     </tr>`).join("")}</tbody>
   </table></div>` : `<div class="empty" data-i18n="no_sales"></div>`}`;
 }
